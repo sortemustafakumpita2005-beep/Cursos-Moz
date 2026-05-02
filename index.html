@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curso Informática Básica - Cursos Moz</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background:#0f172a;
+    color:white;
+}
+
+.container{
+    width:90%;
+    max-width:500px;
+    margin:20px auto;
+    background:#1e293b;
+    padding:20px;
+    border-radius:10px;
+}
+
+h1,h2{text-align:center;color:#38bdf8}
+
+button{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    background:#38bdf8;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover{background:#0ea5e9}
+
+.card{
+    background:#0f172a;
+    padding:15px;
+    border-radius:10px;
+    margin-top:10px;
+}
+
+.option{
+    display:block;
+    margin:8px 0;
+    background:#334155;
+    padding:10px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.progress{
+    height:10px;
+    background:#334155;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.progress-bar{
+    height:10px;
+    background:#38bdf8;
+    width:0%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="courseBox">
+
+<h1>Informática Básica</h1>
+
+<div class="progress">
+<div class="progress-bar" id="progress"></div>
+</div>
+
+<h3 id="lessonTitle"></h3>
+
+<div class="card" id="lessonContent"></div>
+
+<button onclick="nextLesson()">Próxima Aula</button>
+
+<button onclick="startExam()" id="examBtn" style="display:none;">Fazer Exame Final</button>
+
+</div>
+
+<!-- EXAME -->
+<div class="container" id="examBox" style="display:none;">
+<h2>Exame Final</h2>
+
+<div id="questions"></div>
+
+<button onclick="submitExam()">Submeter Exame</button>
+</div>
+
+<!-- RESULTADO -->
+<div class="container" id="resultBox" style="display:none;">
+<h2>Resultado</h2>
+
+<p id="scoreText"></p>
+
+<button id="payBtn" onclick="payCertificate()" style="display:none;">
+Pagar Certificado (500 MZN)
+</button>
+
+<button id="certBtn" onclick="generateCert()" style="display:none;">
+Baixar Certificado PDF
+</button>
+</div>
+
+<script>
+
+/* AULAS */
+let lessons = [
+{
+title:"Aula 1 - O que é um computador",
+content:"Um computador é uma máquina que processa dados e executa tarefas."
+},
+{
+title:"Aula 2 - Hardware",
+content:"Hardware são as partes físicas do computador como teclado, monitor e CPU."
+},
+{
+title:"Aula 3 - Software",
+content:"Software são os programas como Windows, Word e navegadores."
+},
+{
+title:"Aula 4 - Internet",
+content:"A internet é uma rede global que conecta computadores."
+}
+];
+
+let currentLesson = 0;
+let progress = 0;
+
+/* EXAME */
+let questions = [
+{
+q:"O que é hardware?",
+options:["Programas","Partes físicas","Internet","Antivírus"],
+answer:1
+},
+{
+q:"O que é software?",
+options:["Programas","Cabos","CPU","Monitor"],
+answer:0
+},
+{
+q:"Internet é:",
+options:["Um computador","Uma rede","Um teclado","Um vírus"],
+answer:1
+}
+];
+
+let userAnswers = [];
+
+/* USUÁRIO */
+let passed = false;
+
+/* MOSTRAR AULA */
+function loadLesson(){
+document.getElementById("lessonTitle").innerText = lessons[currentLesson].title;
+document.getElementById("lessonContent").innerText = lessons[currentLesson].content;
+
+progress = ((currentLesson)/lessons.length)*100;
+document.getElementById("progress").style.width = progress + "%";
+
+if(currentLesson === lessons.length - 1){
+document.getElementById("examBtn").style.display = "block";
+}
+}
+
+loadLesson();
+
+/* PRÓXIMA AULA */
+function nextLesson(){
+if(currentLesson < lessons.length - 1){
+currentLesson++;
+loadLesson();
+}else{
+alert("Última aula concluída!");
+}
+}
+
+/* EXAME */
+function startExam(){
+document.getElementById("courseBox").style.display="none";
+document.getElementById("examBox").style.display="block";
+
+let div = document.getElementById("questions");
+div.innerHTML = "";
+
+questions.forEach((q,i)=>{
+div.innerHTML += `
+<div class="card">
+<p>${q.q}</p>
+${q.options.map((o,idx)=>`
+<label class="option">
+<input type="radio" name="q${i}" value="${idx}"> ${o}
+</label>
+`).join("")}
+</div>
+`;
+});
+}
+
+/* SUBMETER EXAME */
+function submitExam(){
+let score = 0;
+
+questions.forEach((q,i)=>{
+let selected = document.querySelector(`input[name=q${i}]:checked`);
+if(selected && parseInt(selected.value) === q.answer){
+score++;
+}
+});
+
+let percent = (score/questions.length)*100;
+
+document.getElementById("examBox").style.display="none";
+document.getElementById("resultBox").style.display="block";
+
+document.getElementById("scoreText").innerText =
+"Nota: " + percent + "%";
+
+if(percent >= 80){
+passed = true;
+document.getElementById("payBtn").style.display="block";
+}else{
+document.getElementById("scoreText").innerText += " - REPROVADO ❌";
+}
+}
+
+/* PAGAMENTO SIMULADO */
+function payCertificate(){
+alert("Pagamento M-Pesa simulado aprovado ✔");
+document.getElementById("payBtn").style.display="none";
+document.getElementById("certBtn").style.display="block";
+}
+
+/* CERTIFICADO PDF */
+function generateCert(){
+const { jsPDF } = window.jspdf;
+let doc = new jsPDF();
+
+doc.setFontSize(22);
+doc.text("CERTIFICADO", 70, 30);
+
+doc.setFontSize(12);
+doc.text("Certificamos que o aluno concluiu o curso de:", 20, 50);
+
+doc.setFontSize(16);
+doc.text("Informática Básica", 20, 70);
+
+doc.text("Nota final: Aprovado (≥ 80%)", 20, 90);
+
+doc.text("Cursos Moz", 20, 120);
+
+doc.save("certificado_informatica_basica.pdf");
+}
+
+</script>
+
+</body>
+</html>
